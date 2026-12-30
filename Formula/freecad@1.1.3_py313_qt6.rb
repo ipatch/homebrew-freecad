@@ -4,7 +4,10 @@
 class FreecadAT113Py313Qt6 < Formula
   desc "Parametric 3D modeler"
   homepage "https://freecad.org/"
+  url "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.3/freecad_source_1.1.3.tar.gz"
+  sha256 "4813a5cd12be05253cd40cc1dc3995b1aaa1aa06f7dfbc15c7ffa99c1c3903b7"
   license "GPL-2.0-only"
+  revision 1
 
   # populate version info lost from tarball ie. because not .git dir
   # NOTE: run the below 2 cmds in the git clone of the fc src dir
@@ -14,49 +17,7 @@ class FreecadAT113Py313Qt6 < Formula
   VERSION_COMMIT_REF = "145529fe74".freeze
   VERSION_COMMIT_DATE = "2026-07-25 00:52:02 -0400".freeze
 
-  stable do
-    url "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.3/freecad_source_1.1.3.tar.gz"
-    sha256 "4813a5cd12be05253cd40cc1dc3995b1aaa1aa06f7dfbc15c7ffa99c1c3903b7"
-
-    # NOTE: ipatch, ie. local patch `url "file:///#{HOMEBREW_PREFIX}/Library/Taps/freecad/homebrew-freecad/patches/`
-    # run `brew cleanup` when editing local patch files on each subsequent `brew install`
-    #---
-
-    # fix bld with cam/path wb failing test in test module, ie. test 46/47
-    patch do
-      url "https://raw.githubusercontent.com/FreeCAD/homebrew-freecad/75d7aeadfc17a28e7830342bce876fd51cf84d79/patches/freecad%401.1.1_py313_qt6-fix-cam-failing-tests.patch?full_index=1"
-      sha256 "0e4821678fa2dc0468a88af0528cf8e6fbf96e9c56aff6ea9937ec043745d3b3"
-    end
-
-    # fix bld with macos 26 and explicit template arugments
-    # https://github.com/FreeCAD/FreeCAD/issues/28983
-    patch do
-      url "https://github.com/FreeCAD/FreeCAD/commit/7c57a764ccd8258fa6bc2b5dfbcead00976c0e94.patch?full_index=1"
-      sha256 "0a1a00cdbe96eac06ed757c69b23225632d036d97dd472410e04e8736bd6547d"
-    end
-
-    # NOTE: ipatch, building rc2 >= tags of freecad require resource blocks due to the use of git submodules
-    resource "ondselsolver" do
-      url "https://github.com/FreeCAD/OndselSolver/archive/30e9b64e8bf881d438d4b88834f9ba3674865418.tar.gz"
-      sha256 "77646ca7d8cbc6dc4e8304439be2ff2b9aecf397e6349e63b3b06e65dfed79c3"
-    end
-
-    resource "googletest" do
-      url "https://github.com/google/googletest/releases/download/v1.15.2/googletest-1.15.2.tar.gz"
-      sha256 "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926"
-    end
-
-    resource "msgsl" do
-      url "https://github.com/microsoft/GSL/archive/refs/tags/v4.1.0.tar.gz"
-      sha256 "0a227fc9c8e0bf25115f401b9a46c2a68cd28f299d24ab195284eb3f1d7794bd"
-    end
-
-    resource "addonmanager" do
-      url "https://github.com/freecad/addonmanager/archive/937b6877239dc78ef59eeefe8099e5f14243eda1.tar.gz"
-      sha256 "70b2fa7f3c58c0ea5be830de90d33369670ee6658f13aeb7684f1ea478528178"
-    end
-  end
-
+  # fix bld with cam/path wb failing test in test module, ie. test 46/47
   bottle do
     root_url "https://ghcr.io/v2/freecad/freecad"
     rebuild 1
@@ -66,68 +27,37 @@ class FreecadAT113Py313Qt6 < Formula
     sha256               x86_64_linux:  "d048b424249efd3e95e5b478d941a5876acea7cc07d948d1bb1ddaca0d951fac"
   end
 
-  head do
-    url "https://github.com/freecad/FreeCAD.git", branch: "main", shallow: false
-
-    # fix bld with cam/path wb failing test in test module, ie. test 46/47
-    patch do
-      url "https://raw.githubusercontent.com/FreeCAD/homebrew-freecad/75d7aeadfc17a28e7830342bce876fd51cf84d79/patches/freecad%401.1.1_py313_qt6-fix-cam-failing-tests.patch?full_index=1"
-      sha256 "0e4821678fa2dc0468a88af0528cf8e6fbf96e9c56aff6ea9937ec043745d3b3"
-    end
-
-    # fix bld with macos 26 and explicit template arugments
-    # https://github.com/FreeCAD/FreeCAD/issues/28983
-    patch do
-      url "https://github.com/FreeCAD/FreeCAD/commit/7c57a764ccd8258fa6bc2b5dfbcead00976c0e94.patch?full_index=1"
-      sha256 "0a1a00cdbe96eac06ed757c69b23225632d036d97dd472410e04e8736bd6547d"
-    end
-
-    patch do
-      url "https://raw.githubusercontent.com/FreeCAD/homebrew-freecad/1fde4f693950d77e8617c08921d50c1aba3f0a56/patches/freecad-0.20.2-cmake-find-xercesc.patch"
-      sha256 "adb30f5d723672d1d54db4a236bce8a85e9bc9d0667ef88a7360e4cae1bb27c9"
-    end
-  end
-
   keg_only :versioned_formula
 
   depends_on "cmake" => :build
-  depends_on "gcc" => :build # gfortran req for FEM WB
-  depends_on "lld" => :build if OS.linux?
+  depends_on "gcc" => :build
   depends_on "ninja" => :build
   depends_on "pkg-config" => :build
   depends_on "swig" => :build
   depends_on "boost"
-  depends_on "cups" # qt6
+  depends_on "cups"
   depends_on "cython"
   depends_on "doxygen"
   depends_on "expat"
   depends_on "flann"
   depends_on "fmt"
-  depends_on "fontconfig" if OS.linux?
   depends_on "freecad/freecad/calculix@2.23"
   depends_on "freecad/freecad/coin3d@4.0.8_py313_qt6"
   depends_on "freecad/freecad/fc_bundle_py313_qt6"
   depends_on "freecad/freecad/med-file@5.0.0_py313"
-  depends_on "freecad/freecad/netgen@6.2.2601" # uses py313
+  depends_on "freecad/freecad/netgen@6.2.2601"
+  depends_on "freecad/freecad/opencascade@8.0.2"
   depends_on "freecad/freecad/pyside6_py313"
   depends_on "freecad/freecad/vtk@9.5.2_py313"
   depends_on "freeimage"
   depends_on "freetype"
   depends_on "glew"
   depends_on "hdf5"
-  depends_on "icu4c"
-  depends_on "icu4c@79" # because macos-15 bld err
+  depends_on "icu4c@79"
   depends_on "libaec"
   depends_on "libomp"
-  depends_on "libx11" if OS.linux?
-  depends_on "llvm" if OS.linux?
-  depends_on "mesa" if OS.linux?
-  depends_on "mesa-glu" if OS.linux?
   depends_on "nlohmann-json"
   depends_on "numpy"
-  depends_on "open-mpi" if OS.linux?
-  depends_on "openblas" if OS.linux?
-  depends_on "opencascade"
   depends_on "orocos-kdl"
   depends_on "pcl"
   depends_on "pybind11"
@@ -143,9 +73,65 @@ class FreecadAT113Py313Qt6 < Formula
   depends_on "xerces-c"
   depends_on "yaml-cpp"
   depends_on "zlib-ng-compat"
+
   on_macos do
     depends_on macos: :ventura # because qt v6
   end
+
+  on_linux do
+    depends_on "lld" => :build
+    depends_on "fontconfig"
+    depends_on "libglvnd"
+    depends_on "libx11"
+    depends_on "llvm"
+    depends_on "mesa"
+    depends_on "mesa-glu"
+    depends_on "open-mpi"
+    depends_on "openblas"
+  end
+
+  resource "ondselsolver" do
+    url "https://github.com/FreeCAD/OndselSolver/archive/30e9b64e8bf881d438d4b88834f9ba3674865418.tar.gz"
+    sha256 "77646ca7d8cbc6dc4e8304439be2ff2b9aecf397e6349e63b3b06e65dfed79c3"
+  end
+
+  resource "googletest" do
+    url "https://github.com/google/googletest/releases/download/v1.15.2/googletest-1.15.2.tar.gz"
+    sha256 "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926"
+  end
+
+  resource "msgsl" do
+    url "https://github.com/microsoft/GSL/archive/refs/tags/v4.1.0.tar.gz"
+    sha256 "0a227fc9c8e0bf25115f401b9a46c2a68cd28f299d24ab195284eb3f1d7794bd"
+  end
+
+  resource "addonmanager" do
+    url "https://github.com/freecad/addonmanager/archive/937b6877239dc78ef59eeefe8099e5f14243eda1.tar.gz"
+    sha256 "70b2fa7f3c58c0ea5be830de90d33369670ee6658f13aeb7684f1ea478528178"
+  end
+
+  # NOTE: ipatch, ie. local patch `url "file:///#{HOMEBREW_PREFIX}/Library/Taps/freecad/homebrew-freecad/patches/`
+  # run `brew cleanup` when editing local patch files on each subsequent `brew install`
+  #---
+  patch do
+    url "https://raw.githubusercontent.com/FreeCAD/homebrew-freecad/75d7aeadfc17a28e7830342bce876fd51cf84d79/patches/freecad%401.1.1_py313_qt6-fix-cam-failing-tests.patch?full_index=1"
+    sha256 "0e4821678fa2dc0468a88af0528cf8e6fbf96e9c56aff6ea9937ec043745d3b3"
+  end
+
+  # fix bld with macos 26 and explicit template arugments
+  # https://github.com/FreeCAD/FreeCAD/issues/28983
+  patch do
+    url "https://github.com/FreeCAD/FreeCAD/commit/7c57a764ccd8258fa6bc2b5dfbcead00976c0e94.patch?full_index=1"
+    sha256 "0a1a00cdbe96eac06ed757c69b23225632d036d97dd472410e04e8736bd6547d"
+  end
+
+  # fix bld with occ v8.x
+  patch do
+    url "https://github.com/FreeCAD/FreeCAD/compare/1.1.4...1003766aae83bd20856e7b00a6579bc7edb6bc60.diff?full_index=1"
+    sha256 "0a60e7f421b82cfed19fb837fb0473fb14ee7d5f82449a8c1022105f3fe11ed4"
+  end
+
+  # NOTE: ipatch, building rc2 >= tags of freecad require resource blocks due to the use of git submodules
 
   def install
     hbp = HOMEBREW_PREFIX
@@ -204,7 +190,7 @@ class FreecadAT113Py313Qt6 < Formula
     cmake_prefix_paths << Formula["freetype"].prefix
     cmake_prefix_paths << Formula["glew"].prefix
     cmake_prefix_paths << Formula["hdf5"].prefix
-    cmake_prefix_paths << Formula["icu4c"].prefix
+    cmake_prefix_paths << Formula["icu4c@79"].prefix
     cmake_prefix_paths << Formula["libjpeg-turbo"].prefix
     cmake_prefix_paths << Formula["libaec"].prefix
     cmake_prefix_paths << Formula["libomp"].prefix
@@ -214,7 +200,7 @@ class FreecadAT113Py313Qt6 < Formula
     cmake_prefix_paths << Formula["med-file@5.0.0_py313"].prefix
     cmake_prefix_paths << Formula["netgen@6.2.2601"].prefix
     cmake_prefix_paths << Formula["nlohmann-json"].prefix
-    cmake_prefix_paths << Formula["opencascade"].prefix
+    cmake_prefix_paths << Formula["opencascade@8.0.2"].prefix
     cmake_prefix_paths << Formula["orocos-kdl"].prefix
     cmake_prefix_paths << Formula["pcl"].prefix
     cmake_prefix_paths << Formula["pkg-config"].prefix
@@ -237,6 +223,7 @@ class FreecadAT113Py313Qt6 < Formula
 
     if OS.linux?
       cmake_prefix_paths << Formula["fontconfig"].prefix
+      cmake_prefix_paths << Formula["libglvnd"].prefix
       cmake_prefix_paths << Formula["libx11"].prefix
       cmake_prefix_paths << Formula["libxcb"].prefix
       cmake_prefix_paths << Formula["llvm"].prefix
@@ -315,14 +302,16 @@ class FreecadAT113Py313Qt6 < Formula
                            "-L#{formula_opt_lib("tbb")} -ltbb " \
                            "-fuse-ld=lld"
 
-      # NOTE: these are keg-only formula thus their libs do not exist in #{hbp}/lib
-      # ... thus causing rpath issues on *nix based systems
-      coin_lib = formula_opt_lib("coin3d@4.0.8_py313_qt6")
-      libomp_lib = formula_opt_lib("libomp")
-      med_lib = formula_opt_lib("med-file@5.0.0_py313")
-      netgen_lib = formula_opt_lib("netgen@6.2.2601")
-      pyside6_lib = formula_opt_lib("pyside6_py313")
-      vtk_lib = formula_opt_lib("vtk@9.5.2_py313")
+      # NOTE: hbp/lib must be last, linked core formulae can share a soname with
+      # our versioned deps but have a different ABI, ie. coin3d 4.0.10 vs
+      # coin3d@4.0.8_py313_qt6 (both libCoin.so.80)
+      unlinked_dep_libs = deps.reject(&:build?)
+                              .map(&:to_formula)
+                              .select { |f| f.keg_only? || f.versioned_formula? }
+                              .map(&:opt_lib)
+                              .select(&:directory?)
+
+      install_rpath = [*unlinked_dep_libs, hbp/"lib"].join(";")
 
       args_linux_only = %W[
         -DX11_X11_INCLUDE_PATH=#{hbp}/opt/libx11/include/X11
@@ -334,7 +323,7 @@ class FreecadAT113Py313Qt6 < Formula
         -DCMAKE_EXE_LINKER_FLAGS=#{linux_linker_flags}
         -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld
         -DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld
-        -DCMAKE_INSTALL_RPATH=#{hbp}/lib;#{coin_lib};#{libomp_lib};#{med_lib};#{netgen_lib};#{pyside6_lib};#{vtk_lib}
+        -DCMAKE_INSTALL_RPATH=#{install_rpath}
         -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON
       ]
     end
@@ -357,6 +346,8 @@ class FreecadAT113Py313Qt6 < Formula
       -DCMAKE_VERBOSE_MAKEFILE:BOOL=ON
       -DCMAKE_BUILD_TYPE=RelWithDebInfo
 
+      -DBUILD_ENABLE_CXX_STD=20
+
       -GNinja
       -DCMAKE_MAKE_PROGRAM=#{ninja_bin}
 
@@ -371,7 +362,7 @@ class FreecadAT113Py313Qt6 < Formula
       -DFREECAD_QT_VERSION=6
       -DFREECAD_USE_PYBIND11:BOOL=ON
       -DFREECAD_USE_EXTERNAL_KDL:BOOL=ON
-      -DBUILD_FEM_NETGEN=:BOOL=ON
+      -DBUILD_FEM_NETGEN:BOOL=ON
       -DFREECAD_LIBPACK_USE:BOOL=OFF
       -DBUILD_WITH_CONDA:BOOL=OFF
 
@@ -408,6 +399,12 @@ class FreecadAT113Py313Qt6 < Formula
     ENV.remove "HOMEBREW_INCLUDE_PATHS", formula_opt_prefix("qt@5")/"include"
     ENV.remove "HOMEBREW_LIBRARY_PATHS", formula_opt_prefix("qt@5")/"lib"
 
+    ENV.remove "PATH", formula_opt_prefix("coin3d")/"bin"
+    ENV.remove "PKG_CONFIG_PATH", formula_opt_prefix("coin3d")/"lib/pkgconfig"
+    ENV.remove "CMAKE_FRAMEWORK_PATH", formula_opt_prefix("coin3d")/"Frameworks"
+    ENV.remove "HOMEBREW_INCLUDE_PATHS", formula_opt_prefix("coin3d")/"include"
+    ENV.remove "HOMEBREW_LIBRARY_PATHS", formula_opt_prefix("coin3d")/"lib"
+
     # NOTE: resources have to be in the correct buildpath
     resource("googletest").stage(buildpath/"tests/lib")
     resource("msgsl").stage(buildpath/"src/3rdParty/GSL")
@@ -431,11 +428,11 @@ class FreecadAT113Py313Qt6 < Formula
 
     # NOTE: macos 14 does not fully support C++20 extension of CTAD
     # ... https://developer.apple.com/xcode/cpp/
-    inreplace buildpath/"src/Gui/StyleParameters/ParameterManager.h",
+    inreplace "src/Gui/StyleParameters/ParameterManager.h",
           "static inline const Gui::StyleParameters::ParameterDefinition _name_ \\",
           "static inline const Gui::StyleParameters::ParameterDefinition<decltype(_defaultValue_)> _name_ \\"
 
-    inreplace buildpath/"src/Gui/StyleParameters/ParameterManager.h",
+    inreplace "src/Gui/StyleParameters/ParameterManager.h",
             "    /// Numeric value of the length.\n    " \
             "double value;",
             "    /// Numeric value of the length.\n    " \
@@ -444,7 +441,7 @@ class FreecadAT113Py313Qt6 < Formula
             "Numeric(double v, std::string u = \"\") " \
             ": value(v), unit(std::move(u)) {}"
 
-    inreplace buildpath/"src/Mod/Import/App/dxf/ImpExpDxf.h",
+    inreplace "src/Mod/Import/App/dxf/ImpExpDxf.h",
             "        // The raw geometric shape.\n        " \
             "TopoDS_Shape shape;",
             "        // The raw geometric shape.\n        " \
@@ -453,7 +450,7 @@ class FreecadAT113Py313Qt6 < Formula
             "explicit GeometryBuilder(const TopoDS_Shape& s, " \
             "PrimitiveType t = PrimitiveType::None) : shape(s), type(t) {}"
 
-    inreplace buildpath/"src/Mod/Import/App/dxf/ImpExpDxf.h",
+    inreplace "src/Mod/Import/App/dxf/ImpExpDxf.h",
             "GeometryBuilder(shape)",
             "GeometryBuilder{shape}"
 
@@ -523,6 +520,16 @@ class FreecadAT113Py313Qt6 < Formula
     3. if multiple versions of freecad are installed then the post install
        step may fail, thus manual linking may be required to put this
        version of freecad in #{HOMEBREW_PREFIX}/bin
+
+    4. (linux) if the mouse cursor is tiny inside FreeCAD, the cursor theme
+       is probably not being found. check `xrdb -query | grep -i xcursor`;
+       an empty Xcursor.theme means libxcb-cursor looks for a "default" theme
+       that homebrew's search path does not include. either set a theme
+       (ie. Xcursor.theme: Adwaita, or via xfsettingsd / your DE), or launch with
+       XCURSOR_PATH=$HOME/.icons:#{HOMEBREW_PREFIX}/share/icons:/usr/share/icons
+
+       See the following github issue more info on this topic.
+       https://github.com/FreeCAD/homebrew-freecad/issues/670
     EOS
   end
 
